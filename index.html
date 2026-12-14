@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101a35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="iFree Pro">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>iFree Pro</title>
+  <style>
+    :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;color:#172033;background:#f3f5fa}
+    *{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    header{background:linear-gradient(135deg,#101a35,#3049a4);color:white;padding:28px 20px 25px;border-radius:0 0 28px 28px}
+    .top{display:flex;align-items:center;justify-content:space-between}.logo{font-size:30px;font-weight:800;letter-spacing:-1px}
+    .spark{font-size:28px;background:#ffffff20;border-radius:15px;padding:12px}
+    header p{color:#dbe4ff;line-height:1.45;margin:10px 0 0}
+    main{padding:18px 16px 36px;max-width:680px;margin:auto}
+    .search{display:flex;gap:10px;background:white;border-radius:15px;padding:14px;box-shadow:0 4px 18px #1720330b}
+    .search input{border:0;outline:0;font:inherit;width:100%;background:transparent}
+    .chips{display:flex;gap:8px;overflow:auto;padding:16px 0;scrollbar-width:none}
+    .chip{border:0;border-radius:99px;padding:9px 14px;background:white;white-space:nowrap;font:600 13px inherit;color:#26334d}
+    .chip.active{background:#3155d9;color:white}
+    h2{font-size:19px;margin:12px 0}
+    .card{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 5px 20px #1720330a}
+    .cardhead{display:flex;justify-content:space-between;gap:12px}.name{font-weight:750;font-size:17px}
+    .category{font-size:10px;font-weight:800;letter-spacing:.8px;color:#3155d9;margin-top:4px}
+    .heart{border:0;background:#f1f3f9;border-radius:11px;width:38px;height:38px;font-size:19px}
+    .desc{font-size:14px;line-height:1.45;color:#58647a;margin:12px 0 7px}
+    .note{font-size:12px;color:#8790a1;line-height:1.4}
+    .actions{display:flex;gap:9px;margin-top:14px}
+    a.action{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#3155d9;color:white;border-radius:11px;padding:12px;font-weight:650;font-size:13px;flex:1}
+    a.store{background:#eef1f8;color:#24314c;flex:0 0 46px;font-size:18px}
+    .notice{background:#e9eefc;border-radius:16px;padding:15px;margin-top:22px;color:#425071;font-size:12px;line-height:1.5}
+    .empty{color:#7a8497;text-align:center;padding:24px}
+    footer{text-align:center;color:#929bad;font-size:11px;padding:14px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">iFree Pro</div><div class="spark">✦</div></div>
+  <p>Больше возможностей. Меньше расходов.<br>Ищи официальные пробные периоды, акции и бесплатные версии.</p>
+</header>
+<main>
+  <div class="search"><span>⌕</span><input id="search" placeholder="Найти приложение или сервис" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+  <h2>Популярные сервисы</h2>
+  <section id="cards"></section>
+  <div class="notice"><b>Важно знать</b><br>iFree Pro не взламывает приложения и не обходит оплату. Он помогает искать официальные предложения. Проверяй условия пробного периода и дату окончания: подписка может автоматически стать платной.</div>
+  <footer>iFree Pro · независимый справочник предложений, не связан с Apple</footer>
+</main>
+<script>
+const data=[
+ {id:'capcut',name:'CapCut',cat:'Видео',desc:'Проверь доступные бесплатные инструменты и официальные предложения Pro.',note:'Пробный период и функции зависят от региона и аккаунта.'},
+ {id:'youtube',name:'YouTube Premium',cat:'Видео',desc:'Проверь официальные пробные периоды и семейные варианты подписки.',note:'Доступность зависит от страны и истории подписок.'},
+ {id:'chatgpt',name:'ChatGPT',cat:'ИИ',desc:'Сравни бесплатные возможности и официальные планы.',note:'Платные планы не разблокируются сторонними приложениями.'},
+ {id:'canva',name:'Canva Pro',cat:'Дизайн',desc:'Проверь бесплатные функции, образовательный доступ и официальные акции.',note:'Некоторые программы требуют подтверждения права на участие.'},
+ {id:'lightroom',name:'Lightroom',cat:'Фото',desc:'Найди бесплатные функции и официальные пробные версии Adobe.',note:'Пробная версия может автоматически перейти в платную подписку.'},
+ {id:'m365',name:'Microsoft 365',cat:'Работа',desc:'Проверь бесплатные веб-версии Office и официальные пробные предложения.',note:'Бесплатные веб-приложения доступны с ограничениями.'}
+];
+const cats=['Все','Видео','ИИ','Дизайн','Фото','Работа'];let cat='Все';
+const $=s=>document.querySelector(s);
+function render(){
+ $('#chips').innerHTML=cats.map(c=>`<button class="chip ${cat===c?'active':''}" data-cat="${c}">${c}</button>`).join('');
+ const q=$('#search').value.toLowerCase();
+ const items=data.filter(x=>(cat==='Все'||x.cat===cat)&&(x.name.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q)));
+ $('#cards').innerHTML=items.length?items.map(x=>`<article class="card"><div class="cardhead"><div><div class="name">${x.name}</div><div class="category">${x.cat.toUpperCase()}</div></div><button class="heart" data-fav="${x.id}" aria-label="Избранное">${isFav(x.id)?'♥':'♡'}</button></div><p class="desc">${x.desc}</p><div class="note">${x.note}</div><div class="actions"><a class="action" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(x.name+' официальный бесплатный пробный период акция')}">Проверить предложения ↗</a><a class="action store" target="_blank" rel="noopener" href="https://apps.apple.com/search?term=${encodeURIComponent(x.name)}" aria-label="App Store">▣</a></div></article>`).join(''):'<div class="empty">Ничего не найдено</div>';
+}
+function isFav(id){return (JSON.parse(localStorage.getItem('ifree-favs')||'[]')).includes(id)}
+$('#search').addEventListener('input',render);
+$('#chips').addEventListener('click',e=>{if(e.target.dataset.cat){cat=e.target.dataset.cat;render()}});
+$('#cards').addEventListener('click',e=>{const id=e.target.dataset.fav;if(!id)return;let a=JSON.parse(localStorage.getItem('ifree-favs')||'[]');a=a.includes(id)?a.filter(x=>x!==id):[...a,id];localStorage.setItem('ifree-favs',JSON.stringify(a));render()});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
